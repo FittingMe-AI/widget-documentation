@@ -47,7 +47,7 @@ With `data-add-to-cart-event="true"`, the main button of the try-on result reads
 
 The event comes after `closed`, and after `completed` if the widget sends it. Each tap sends one event. The close button, Escape, Back and the failure screens do not send it. Open your size selector on this event, not on `closed`.
 
-Run this code after the container exists:
+Run this code after the container exists. If you set `data-container`, replace `fittingme-widget-container` with the ID of your container: with another ID, the code ignores every event.
 
 ```javascript
 (() => {

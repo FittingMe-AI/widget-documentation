@@ -47,7 +47,7 @@ Avec `data-add-to-cart-event="true"`, le bouton principal du résultat de l’es
 
 L’événement arrive après `closed`, et après `completed` si le widget l’envoie. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`.
 
-Exécutez ce code une fois que le conteneur existe :
+Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-container`, remplacez `fittingme-widget-container` par l’identifiant de votre conteneur : avec un autre identifiant, le code ignore tous les événements.
 
 ```javascript
 (() => {
