@@ -45,12 +45,13 @@ The widget sends `completed` when the drawer closes on a completed result, after
 
 With `data-add-to-cart-event="true"`, the main button of the try-on result reads **Add to bag** instead of **Back to product**. When the shopper taps it, the drawer closes, and the widget sends `add_to_cart_requested`. Your page then opens its own size selector.
 
-The event comes after `closed`, and after `completed` if the widget sends it. Each tap sends one event. The close button, Escape, Back and the failure screens do not send it. Open your size selector on this event, not on `closed`.
+The event comes after `closed`, and after `completed` when the widget sends `completed`. Each tap sends one event. The close button, Escape, browser Back and the failure screens do not send it. Open your size selector on this event, not on `closed`.
 
-Run this code after the container exists. If you set `data-container`, replace `fittingme-widget-container` with the ID of your container: with another ID, the code ignores every event.
+Run this code after the container exists. If you set `data-container`, replace `fittingme-widget-container` with the ID of your container: if the ID does not match, the code ignores every event.
 
 ```javascript
-(() => {
+// On component cleanup, call unsubscribeAddToCart(). Do not call it in a closed handler.
+const unsubscribeAddToCart = (() => {
   const container = document.getElementById('fittingme-widget-container');
 
   // Connect this function to your storefront's size selector.
@@ -59,13 +60,15 @@ Run this code after the container exists. If you set `data-container`, replace `
   }
 
   // The loader script is async: wait for window.FittingMe without a time limit.
+  let poll;
+  let unsubscribe = () => clearTimeout(poll);
   const connect = () => {
     const fm = window.FittingMe;
     if (!fm) {
-      setTimeout(connect, 100);
+      poll = setTimeout(connect, 100);
       return;
     }
-    fm.on(event => {
+    unsubscribe = fm.on(event => {
       if (event.embed !== container) return;
       if (event.type === 'add_to_cart_requested') {
         openSizeSelector(event.product_color_id);
@@ -73,10 +76,11 @@ Run this code after the container exists. If you set `data-container`, replace `
     });
   };
   connect();
+  return () => unsubscribe();
 })();
 ```
 
-- **Use `product_color_id`, never the product of your page.** It identifies the garment on screen at the tap. That garment can be another colour than the one on your page.
+- **Use `product_color_id`, never the product of your page.** It identifies the garment on screen at the tap. That garment can be a different colour from the one on your page.
 - **Your page owns the size, stock, price and cart.** If the garment is sold out, show your own message.
 - **`product_color_id` is the same kind of identifier** as [`data-product-id`](/reference/configuration#required-attributes) and the `product_id` column of [Delivered Events](/reference/delivered-events#columns).
 

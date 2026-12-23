@@ -45,12 +45,13 @@ Le widget envoie `completed` quand le panneau se ferme sur un résultat terminé
 
 Avec `data-add-to-cart-event="true"`, le bouton principal du résultat de l’essayage affiche **Ajouter au panier** au lieu de **Retour au produit**. Quand l’acheteur appuie dessus, le panneau se ferme et le widget envoie `add_to_cart_requested`. Votre page ouvre alors son propre sélecteur de taille.
 
-L’événement arrive après `closed`, et après `completed` si le widget l’envoie. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`.
+L’événement arrive après `closed`, et après `completed` quand le widget envoie `completed`. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`.
 
-Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-container`, remplacez `fittingme-widget-container` par l’identifiant de votre conteneur : avec un autre identifiant, le code ignore tous les événements.
+Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-container`, remplacez `fittingme-widget-container` par l’identifiant de votre conteneur : si l’identifiant ne correspond pas, le code ignore tous les événements.
 
 ```javascript
-(() => {
+// On component cleanup, call unsubscribeAddToCart(). Do not call it in a closed handler.
+const unsubscribeAddToCart = (() => {
   const container = document.getElementById('fittingme-widget-container');
 
   // Connect this function to your storefront's size selector.
@@ -59,13 +60,15 @@ Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-co
   }
 
   // The loader script is async: wait for window.FittingMe without a time limit.
+  let poll;
+  let unsubscribe = () => clearTimeout(poll);
   const connect = () => {
     const fm = window.FittingMe;
     if (!fm) {
-      setTimeout(connect, 100);
+      poll = setTimeout(connect, 100);
       return;
     }
-    fm.on(event => {
+    unsubscribe = fm.on(event => {
       if (event.embed !== container) return;
       if (event.type === 'add_to_cart_requested') {
         openSizeSelector(event.product_color_id);
@@ -73,6 +76,7 @@ Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-co
     });
   };
   connect();
+  return () => unsubscribe();
 })();
 ```
 

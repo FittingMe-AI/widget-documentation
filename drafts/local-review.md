@@ -413,6 +413,13 @@ generation ran.
 
 Each event order was `opened`, `closed`, `completed`, then `add_to_cart_requested` when it was on.
 
+The example then changed: it returns `unsubscribeAddToCart`, which also stops the wait for the loader.
+Without that, a React effect that runs twice leaves two listeners, and one tap opens the selector
+twice. On dev, in Chromium, Firefox and WebKit, one tap called `openSizeSelector` once. In a second
+run, with `unsubscribeAddToCart()` called before the tap, the event reached the page and
+`openSizeSelector` was not called. The effect that runs twice was run in Node with a stand-in of
+`FittingMe.on`: one call per tap, two with the first version of the example.
+
 Preview with Mintlify 4.2.851: the 14 changed pages at 1440×1000 and 390×844 gave HTTP 200, no page
 error, no horizontal overflow and no dead same-page anchor. Not tested: `/v5/` on dev, a real
 storefront, a physical phone, production.
