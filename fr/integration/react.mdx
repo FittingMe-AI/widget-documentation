@@ -106,7 +106,7 @@ Pour remplacer une intégration sans recharger la page, gardez son conteneur jus
 3. Attendez `closed` avec un délai maximal. Si le délai expire, gardez l’intégration et proposez de recharger la page.
 4. Appelez `destroy(container)`. Supprimez le conteneur seulement après le retour de `accepted`.
 
-Pendant que le panneau est ouvert, appeler `close()` puis immédiatement `destroy()` renvoie `drawer_open`. Supprimer le conteneur à ce moment-là peut bloquer le défilement de la page. `closed` et `completed` sont des messages distincts. Un appel à `destroy` ou un désabonnement dans le gestionnaire de `closed`, ou juste après une promesse que ce gestionnaire résout, peut faire perdre `completed`. Aucune séquence de fermeture puis de destruction ne garantit de le conserver. Consultez les [limites de complétion](/fr/reference/events#la-complétion-n’est-pas-une-conversion).
+Pendant que le panneau est ouvert, appeler `close()` puis immédiatement `destroy()` renvoie `drawer_open`. Supprimer le conteneur à ce moment-là peut bloquer le défilement de la page. `closed`, `completed` et [`add_to_cart_requested`](/fr/reference/events#demande-d’ajout-au-panier) sont des messages distincts. Un appel à `destroy` ou un désabonnement dans le gestionnaire de `closed`, ou juste après une promesse que ce gestionnaire résout, peut faire perdre `completed` et `add_to_cart_requested`. Aucune séquence de fermeture puis de destruction ne garantit de les conserver. Consultez les [limites de complétion](/fr/reference/events#la-complétion-n’est-pas-une-conversion).
 
 ## Plusieurs intégrations sur une page
 

@@ -1,7 +1,7 @@
 ---
 title: "Événements et données transmises"
 sidebarTitle: "Événements et données"
-description: "Les cinq événements de page et leurs champs."
+description: "Les six événements de page et leurs champs."
 ---
 
 Abonnez-vous avec `window.FittingMe.on(handler)`. Les faits côté serveur sont des [Événements Livrés](/fr/reference/delivered-events) et non des événements de page.
@@ -15,8 +15,9 @@ Abonnez-vous avec `window.FittingMe.on(handler)`. Les faits côté serveur sont 
 | `closed` | Aucun | Le panneau s’est fermé. | Non. |
 | `completed` | Aucun | Le panneau s’est fermé sur un résultat terminé. | Non. |
 | `tryon_result_revealed` | `try_on_reference` | Il signale le premier affichage d’un rendu d’essayage, pour les loaders `/v4` et `/v5` uniquement. | Non. |
+| `add_to_cart_requested` | `product_color_id` | L’acheteur a appuyé sur **Ajouter au panier** dans le résultat. Cet événement est envoyé seulement avec [`data-add-to-cart-event="true"`](/fr/reference/configuration#attributs-facultatifs), pour les loaders `/v4` et `/v5` uniquement. | Non. |
 
-Chaque événement contient `type` et `embed`, qui correspond à l’élément conteneur. Aucun événement ne contient d’horodatage, ni d’identifiant de produit, de session ou de commande. Traitez chaque événement selon son `type` et ignorez les types inconnus.
+Chaque événement contient `type` et `embed`, qui correspond à l’élément conteneur. Seul `add_to_cart_requested` identifie un produit, dans `product_color_id`. Aucun événement ne contient d’horodatage, ni d’identifiant de session ou de commande. Traitez chaque événement selon son `type` et ignorez les types inconnus.
 
 ## Résultat de l’amorçage
 
@@ -38,7 +39,50 @@ Abonnez-vous avant que l’acheteur puisse interagir, et filtrez sur `embed`. Un
 
 ## La complétion n’est pas une conversion
 
-Le widget envoie `completed` quand le panneau se ferme sur un résultat terminé, après `closed`. L’affichage seul d’un résultat n’envoie rien. Un rechargement peut l’envoyer de nouveau pour le même résultat. Si vous retirez l’intégration ou que vous vous désabonnez sur `closed`, vous pouvez perdre `completed`.
+Le widget envoie `completed` quand le panneau se ferme sur un résultat terminé, après `closed`. L’affichage seul d’un résultat n’envoie rien. Un rechargement peut l’envoyer de nouveau pour le même résultat. Si vous retirez l’intégration ou que vous vous désabonnez sur `closed`, vous pouvez perdre `completed` et `add_to_cart_requested`.
+
+## Demande d’ajout au panier
+
+Avec `data-add-to-cart-event="true"`, le bouton principal du résultat de l’essayage affiche **Ajouter au panier** au lieu de **Retour au produit**. Quand l’acheteur appuie dessus, le panneau se ferme et le widget envoie `add_to_cart_requested`. Votre page ouvre alors son propre sélecteur de taille.
+
+L’événement arrive après `closed`, et après `completed` si le widget l’envoie. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`.
+
+Exécutez ce code une fois que le conteneur existe :
+
+```javascript
+(() => {
+  const container = document.getElementById('fittingme-widget-container');
+
+  // Connect this function to your storefront's size selector.
+  function openSizeSelector(productColorId) {
+    // Show the sizes of productColorId, not those of your page's own product.
+  }
+
+  // The loader script is async: wait for window.FittingMe without a time limit.
+  const connect = () => {
+    const fm = window.FittingMe;
+    if (!fm) {
+      setTimeout(connect, 100);
+      return;
+    }
+    fm.on(event => {
+      if (event.embed !== container) return;
+      if (event.type === 'add_to_cart_requested') {
+        openSizeSelector(event.product_color_id);
+      }
+    });
+  };
+  connect();
+})();
+```
+
+- **Utilisez `product_color_id`, jamais le produit de votre page.** Il identifie le vêtement affiché au moment de l’appui. Ce vêtement peut être d’une autre couleur que celui de votre page.
+- **Votre page gère la taille, le stock, le prix et le panier.** Si le vêtement est épuisé, affichez votre propre message.
+- **`product_color_id` est un identifiant du même type** que [`data-product-id`](/fr/reference/configuration#attributs-obligatoires) et que la colonne `product_id` des [Événements Livrés](/fr/reference/delivered-events#colonnes).
+
+L’événement est une demande et non une conversion. FittingMe ne sait pas si votre page a ajouté le produit au panier.
+
+Si votre page n’a aucun abonné, le loader affiche un avertissement dans la console à chaque appui. Si votre page s’abonne mais ne traite pas cet événement, aucun avertissement ne s’affiche : le panneau se ferme et rien d’autre ne se passe.
 
 ## Rendus d’essayage affichés
 

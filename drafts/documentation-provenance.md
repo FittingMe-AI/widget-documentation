@@ -721,3 +721,31 @@ no-person and young-child refusals ended with b2b#1134 (`72613b2b9`), in product
 Pages changed, both locales: `troubleshooting/symptoms` (row « Refusal before Start ») and
 `testing/journey` (row « Photo with no person » removed). No refusal was exercised for this change: the
 claim rests on the source and the production run above. No preview: no `mint` binary is installed.
+
+## Add-to-cart request (2026-12-23)
+
+Change: the attribute `data-add-to-cart-event` and the sixth Page Event `add_to_cart_requested`
+(ADR-116, protocol decision P40), with a code example and three rules. Pages, English and `fr/`:
+`reference/events`, `reference/configuration`, `reference/delivered-events`, `integration/react`,
+`integration/analytics`, `testing/journey`, `testing/launch`. No other page lists the events.
+
+Selected revision: widget `2fe629e0` (`origin/dev`). **Not in production on 2026-12-23**: widget
+`origin/main` does not hold it. An older loader refuses the attribute and Try-On disappears, so this
+change is published only when that loader is in production and the founder has approved the text.
+
+| Claim | Current owning source (widget `2fe629e0`) |
+| --- | --- |
+| Attribute, forwarded by the loader; only `true` turns it on; another value logs one error and the embed mounts | `loader/fittingme-loader.js:248`; `src/fetchers/embedBootstrapFetcher.ts:25`, `:38`; `tests/browser/add-to-cart-request.spec.ts:160`, `:173` |
+| Fields `type`, `embed`, `product_color_id`; the Product Color is read at the tap | `loader/fittingme-loader.js:2440`; `src/pages/tryon/tryOnObserver.ts:62`; `tests/browser/add-to-cart-request.spec.ts:86` |
+| After `closed`, and after `completed` when it is sent; one event per tap; never replayed; `/v4` and `/v5` only | `docs/contracts/loader-widget-protocol-v2.md` § P40 (line 3149) and § 9.2 |
+| The close button, Escape and Back do not send it | `tests/browser/add-to-cart-request.spec.ts:184` |
+| No subscriber: one console warning per tap. A subscriber that ignores the event: no warning | `loader/fittingme-loader.js:2440`; `tests/browser/add-to-cart-request.spec.ts:206`; § P40, Limit |
+| A page that removes the embed or unsubscribes on `closed` can lose it | § P40; `loader/fittingme-loader.js:711` (delivery to the subscribers of the moment) |
+| An older loader refuses the attribute, and the embed does not mount | § P40, Mixed versions; § 2.4 |
+| `cart_intent_expressed` is one row per tap, with the attribute on or off | § P40, last sentence; `src/pages/tryon/tryOnObserver.ts:52` |
+
+`scripts/check-loader-parity.mjs` loses its exemption `sizing`: the published loader has no such
+method, and the check failed on `main` before this change.
+
+The French sentences began as DeepL drafts (formal « vous »), then took the terms of this edition.
+DeepL then translated them back to English, sentence by sentence, for a comparison of the meaning.

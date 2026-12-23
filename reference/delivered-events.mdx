@@ -42,13 +42,13 @@ A session is one shopper's Try-On journey on one product. It lasts up to 48 hour
 | `tryon_photo_ingested` | FittingMe accepted a shopper photo. | Once per new photo. |
 | `tryon_launch` | FittingMe accepted a try-on request. | Once per request or re-run. |
 | `tryon_result_revealed` | First display of a try-on render. | Once per try-on. |
-| `cart_intent_expressed` | The shopper tapped **Back to product** on the result. | Once per tap, before `journey_exited`. |
+| `cart_intent_expressed` | The shopper tapped the main button of the result: **Back to product**, or **Add to bag** with [`data-add-to-cart-event="true"`](/reference/configuration#optional-attributes). | Once per tap, before `journey_exited`. |
 | `journey_exited` | The shopper closed the drawer or left the page with it open. | At most once per opening. |
 | `tryon_photo_refused` | A shopper photo was refused. | Once per refusal. |
 
 These facts are observations, not conversions:
 
-- `cart_intent_expressed` is not an add-to-cart: it has no size or variant.
+- `cart_intent_expressed` is not an add-to-cart, whichever label the button has: it has no size or variant.
 - `journey_exited` is not an abandonment: the shopper can reopen and continue.
 - `tryon_photo_refused` has no reason, origin or photo.
 

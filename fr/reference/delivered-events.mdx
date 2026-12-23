@@ -42,13 +42,13 @@ Une session est le parcours Try-On d’un acheteur sur un produit. Elle dure au 
 | `tryon_photo_ingested` | FittingMe a accepté une photo de l’acheteur. | Une fois par nouvelle photo. |
 | `tryon_launch` | FittingMe a accepté une demande d’essayage. | Une fois par demande ou relance. |
 | `tryon_result_revealed` | Un rendu d’essayage a été affiché pour la première fois. | Une fois par essayage. |
-| `cart_intent_expressed` | L’acheteur a appuyé sur **Retour au produit** dans le résultat. | Une fois par appui, avant `journey_exited`. |
+| `cart_intent_expressed` | L’acheteur a appuyé sur le bouton principal du résultat : **Retour au produit**, ou **Ajouter au panier** avec [`data-add-to-cart-event="true"`](/fr/reference/configuration#attributs-facultatifs). | Une fois par appui, avant `journey_exited`. |
 | `journey_exited` | L’acheteur a fermé le panneau ou a quitté la page avec le panneau ouvert. | Au plus une fois par ouverture. |
 | `tryon_photo_refused` | Une photo de l’acheteur a été refusée. | Une fois par refus. |
 
 Ces faits sont des observations et non des conversions :
 
-- `cart_intent_expressed` n’est pas un ajout au panier : il ne porte ni taille ni variante.
+- `cart_intent_expressed` n’est pas un ajout au panier, quel que soit le libellé du bouton : il ne porte ni taille ni variante.
 - `journey_exited` n’est pas un abandon : l’acheteur peut rouvrir et continuer.
 - `tryon_photo_refused` ne porte ni cause, ni origine, ni photo.
 

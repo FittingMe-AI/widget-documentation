@@ -13,6 +13,7 @@ description: "Transmettez les événements de page à vos outils analytiques."
 | Le panneau s’est-il fermé ? | `closed`. |
 | S’est-il fermé sur un résultat terminé ? | [`completed`](/fr/reference/events#la-complétion-n’est-pas-une-conversion), après `closed`. |
 | Combien de rendus ont été affichés ? | Les valeurs distinctes de `try_on_reference` dans les événements `tryon_result_revealed`. [Indicatif, jamais une facture](/fr/reference/events#rendus-d’essayage-affichés). |
+| L’acheteur a-t-il appuyé sur le bouton principal du résultat ? | [`cart_intent_expressed`](/fr/reference/delivered-events#types-d’événements) dans les Événements Livrés. [`add_to_cart_requested`](/fr/reference/events#demande-d’ajout-au-panier) demande à votre page d’agir et n’est pas une mesure. |
 | L’acheteur a-t-il acheté ? | Vos propres événements de panier et de commande. |
 
 Un `bootstrap` rejoué n’est pas une visite d’acheteur.
@@ -65,7 +66,7 @@ let unsubscribe = () => {};
 })();
 
 // Keep this subscription for the lifetime of the page-owned embed.
-// Do not unsubscribe in a closed handler: completed can follow.
+// Do not unsubscribe in a closed handler: completed and add_to_cart_requested can follow.
 ```
 
 Les quatre noms sont les vôtres, et l’ajout à `dataLayer` ne configure aucune destination.
