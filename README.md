@@ -9,7 +9,7 @@ Public virtual try-on integration documentation, structured around the founder-a
 
 ## Validate and preview
 
-Use Node 24 from the workspace's configured runtime:
+CI uses the Node of `.nvmrc`. Locally, use the workspace's configured runtime:
 
 ```sh
 export PATH="$HOME/.local/opt/node/bin:$PATH"
