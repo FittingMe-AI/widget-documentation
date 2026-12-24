@@ -13,6 +13,7 @@ description: "Send Page Events to your analytics."
 | Did the drawer close? | `closed`. |
 | Did it close on a completed result? | [`completed`](/reference/events#completion-is-not-conversion), after `closed`. |
 | How many renders were shown? | Distinct `try_on_reference` values of `tryon_result_revealed`. [Indicative, never an invoice](/reference/events#shown-try-on-renders). |
+| Did the shopper tap the main button of the result? | [`cart_intent_expressed`](/reference/delivered-events#event-types) in Delivered Events. [`add_to_cart_requested`](/reference/events#add-to-cart-request) asks your page to act and is not a measurement. |
 | Did the shopper buy? | Your own cart and order events. |
 
 A replayed `bootstrap` is not a shopper visit.
@@ -65,7 +66,7 @@ let unsubscribe = () => {};
 })();
 
 // Keep this subscription for the lifetime of the page-owned embed.
-// Do not unsubscribe in a closed handler: completed can follow.
+// Do not unsubscribe in a closed handler: completed and add_to_cart_requested can follow.
 ```
 
 You can choose the four names, and the `dataLayer` push does not configure a destination.

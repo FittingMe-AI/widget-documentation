@@ -106,7 +106,7 @@ To replace an embed without a page load, keep its container until step 4 succeed
 3. Wait for `closed` with a time limit. If the limit expires, keep the embed and offer a page reload.
 4. Call `destroy(container)`. Remove the container only after it returns `accepted`.
 
-While the drawer is open, calling `close()` and then `destroy()` at once returns `drawer_open`. Removing the container at that point can lock page scrolling. `closed` and `completed` are separate messages. Calling `destroy` or unsubscribing in the `closed` handler, or right after a promise that the handler resolves, can lose `completed`. No close-and-destroy sequence is sure to keep it. See the [completion limits](/reference/events#completion-is-not-conversion).
+While the drawer is open, calling `close()` and then `destroy()` at once returns `drawer_open`. Removing the container at that point can lock page scrolling. `closed`, `completed` and [`add_to_cart_requested`](/reference/events#add-to-cart-request) are separate messages. Calling `destroy` or unsubscribing in the `closed` handler, or right after a promise that the handler resolves, can lose `completed` and `add_to_cart_requested`. No close-and-destroy sequence is sure to keep them. See the [completion limits](/reference/events#completion-is-not-conversion).
 
 ## Multiple embeds on one page
 
@@ -129,6 +129,7 @@ let unsubscribe = () => {};
     unsubscribe = fm.on(event => {
       if (event.embed !== jacket) return;
       // Handle this embed's milestone using your own product context.
+      // For add_to_cart_requested, use event.product_color_id instead.
     });
   };
   connect();

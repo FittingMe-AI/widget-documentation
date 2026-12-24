@@ -24,7 +24,6 @@ const option = name => {
 // Inputs documented elsewhere on purpose, each with its reason.
 const EXEMPT = new Map([
   ['data-sizing-domain', 'Sizing is outside this site; reference/configuration names it as unnecessary for try-on.'],
-  ['sizing', 'Sizing handle alias; Sizing is outside this site.'],
   ['tryon', 'Legacy handle alias, covered by "Older call forms" as handle methods.'],
 ]);
 

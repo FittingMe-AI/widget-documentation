@@ -1,7 +1,7 @@
 ---
 title: "Events and payloads"
 sidebarTitle: "Events and payloads"
-description: "The five Page Events and their fields."
+description: "The six Page Events and their fields."
 ---
 
 Subscribe with `window.FittingMe.on(handler)`. Server-side facts are [Delivered Events](/reference/delivered-events), not Page Events.
@@ -15,8 +15,9 @@ Subscribe with `window.FittingMe.on(handler)`. Server-side facts are [Delivered 
 | `closed` | None | The drawer closed. | No. |
 | `completed` | None | The drawer closed on a completed result. | No. |
 | `tryon_result_revealed` | `try_on_reference` | First display of a try-on render. `/v4` and `/v5` loaders only. | No. |
+| `add_to_cart_requested` | `product_color_id` | The shopper tapped **Add to bag** on the result. Sent only with [`data-add-to-cart-event="true"`](/reference/configuration#optional-attributes). `/v4` and `/v5` loaders only. | No. |
 
-Every event has `type` and `embed`, the container element. No event has a timestamp, product, session or order identifier. Switch on `type` and ignore unknown types.
+Every event has `type` and `embed`, the container element. Only `add_to_cart_requested` identifies a product, in `product_color_id`. No event has a timestamp, session or order identifier. Switch on `type` and ignore unknown types.
 
 ## Bootstrap outcome
 
@@ -38,7 +39,54 @@ Subscribe before the shopper can interact, and filter on `embed`. A late subscri
 
 ## Completion is not conversion
 
-The widget sends `completed` when the drawer closes on a completed result, after `closed`. A displayed result alone does not send an event. A reload can send it again for the same result. If you remove the embed or unsubscribe on `closed`, you can lose `completed`.
+The widget sends `completed` when the drawer closes on a completed result, after `closed`. A displayed result alone does not send an event. A reload can send it again for the same result. If you remove the embed or unsubscribe on `closed`, you can lose `completed` and `add_to_cart_requested`.
+
+## Add-to-cart request
+
+With `data-add-to-cart-event="true"`, the main button of the try-on result reads **Add to bag** instead of **Back to product**. When the shopper taps it, the drawer closes, and the widget sends `add_to_cart_requested`. Your page then opens its own size selector.
+
+The event comes after `closed`, and after `completed` when the widget sends `completed`. Each tap sends one event. The close button, Escape, browser Back and the failure screens do not send it. Open your size selector on this event, not on `closed`.
+
+Run this code after the container exists. If you set `data-container`, replace `fittingme-widget-container` with the ID of your container: if the ID does not match, the code ignores every event.
+
+```javascript
+// On component cleanup, call unsubscribeAddToCart(). Do not call it in a closed handler.
+const unsubscribeAddToCart = (() => {
+  const container = document.getElementById('fittingme-widget-container');
+
+  // Connect this function to your storefront's size selector.
+  function openSizeSelector(productColorId) {
+    // Show the sizes of productColorId, not those of your page's own product.
+  }
+
+  // The loader script is async: wait for window.FittingMe without a time limit.
+  let poll;
+  let unsubscribe = () => clearTimeout(poll);
+  const connect = () => {
+    const fm = window.FittingMe;
+    if (!fm) {
+      poll = setTimeout(connect, 100);
+      return;
+    }
+    unsubscribe = fm.on(event => {
+      if (event.embed !== container) return;
+      if (event.type === 'add_to_cart_requested') {
+        openSizeSelector(event.product_color_id);
+      }
+    });
+  };
+  connect();
+  return () => unsubscribe();
+})();
+```
+
+- **Use `product_color_id`, never the product of your page.** It identifies the garment on screen at the tap. That garment can be a different colour from the one on your page.
+- **Your page owns the size, stock, price and cart.** If the garment is sold out, show your own message.
+- **`product_color_id` is the same kind of identifier** as [`data-product-id`](/reference/configuration#required-attributes) and the `product_id` column of [Delivered Events](/reference/delivered-events#columns).
+
+The event is a request, not a conversion. FittingMe does not learn whether your page added the product to the cart.
+
+If your page has no subscriber, the loader logs one console warning per tap. If your page subscribes but does not handle this event, there is no warning: the drawer closes, and nothing else happens.
 
 ## Shown try-on renders
 

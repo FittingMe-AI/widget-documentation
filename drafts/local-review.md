@@ -397,3 +397,29 @@ The deployed documentation domain currently requires an access code. A fresh
 anonymous browser reached its Access Restricted page; access configuration was
 preserved. Publication is verified through the owning Git/Mintlify deployment,
 while rendering evidence refers to the functioning local site.
+## Add-to-cart request — local review, 2026-12-23
+
+The code example was read from the page source and run on the dev demo page, against the dev loader
+and widget (`2fe629e0`) and the dev API. Only two things changed in it: the body of
+`openSizeSelector` records its argument, and the script ran through Playwright, because the CSP of
+that page refuses inline scripts. The consent and the finished render were stand-ins, so no paid
+generation ran.
+
+| Run | Button | `openSizeSelector` received |
+| --- | --- | --- |
+| Chromium, Firefox, WebKit, attribute `true` | « Ajouter au panier » | the product of the Session, once |
+| Chromium, no attribute | « Retour au produit » | nothing |
+| Chromium, a Session with another Product Color than the page | « Ajouter au panier » | the Session's Product Color |
+
+Each event order was `opened`, `closed`, `completed`, then `add_to_cart_requested` when it was on.
+
+The example then changed: it returns `unsubscribeAddToCart`, which also stops the wait for the loader.
+Without that, a React effect that runs twice leaves two listeners, and one tap opens the selector
+twice. On dev, in Chromium, Firefox and WebKit, one tap called `openSizeSelector` once. In a second
+run, with `unsubscribeAddToCart()` called before the tap, the event reached the page and
+`openSizeSelector` was not called. The effect that runs twice was run in Node with a stand-in of
+`FittingMe.on`: one call per tap, two with the first version of the example.
+
+Preview with Mintlify 4.2.851: the 14 changed pages at 1440×1000 and 390×844 gave HTTP 200, no page
+error, no horizontal overflow and no dead same-page anchor. Not tested: `/v5/` on dev, a real
+storefront, a physical phone, production.
