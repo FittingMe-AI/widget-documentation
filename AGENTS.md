@@ -67,7 +67,7 @@ documented behavior need no public prose edit if the existing content remains tr
    Keep runnable examples complete, use numbered steps for procedures, and attach
    qualifications/expected results to their actions. Update affected anchor links
    when headings change; keep reference definitions authoritative.
-5. Use Node 24 to run `node scripts/validate-docs.mjs`, run `git diff --check`,
+5. Use the workspace's configured Node (CI uses the Node of `.nvmrc`) to run `node scripts/validate-docs.mjs`, run `git diff --check`,
    and inspect changed pages at desktop and mobile widths. After a loader change,
    fetch the widget checkout and run `node scripts/check-loader-parity.mjs`: every
    loader attribute and `window.FittingMe` method must be named on its reference
