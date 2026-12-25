@@ -749,3 +749,30 @@ method, and the check failed on `main` before this change.
 
 The French sentences began as DeepL drafts (formal « vous »), then took the terms of this edition.
 DeepL then translated them back to English, sentence by sentence, for a comparison of the meaning.
+
+## Colour of a try-on (2026-12-25)
+
+Change: `closed` can have `product_color_id`, and `events_v1` has a tenth column,
+`try_on_product_color_id` (color variations, ticket 49). Pages, English and `fr/`: `reference/events`,
+`reference/delivered-events`, and one code comment in `integration/react`.
+
+Selected revisions, both open drafts: widget#893 (`0af6bc0c`, ticket 45) and b2b#1176 (`30909d99`,
+ticket 33). **Neither is merged on 2026-12-25.** The loader half (widget#849, `be0d839b`) is on widget
+`main`. This change is published only when the two features are in production and the founder has
+approved the text. Read each name again in the merged code before that.
+
+| Claim | Current owning source |
+| --- | --- |
+| `product_color_id` on `closed`, optional; a tap on the main button of the result only, with either label | widget `docs/contracts/loader-widget-protocol-v2.md:3186` (P41); `src/pages/tryon/tryOnObserver.ts:72` |
+| The first colour on screen gives the product of the page | widget `src/pages/tryon/tryOnObserver.ts:78`; `tests/browser/add-to-cart-request.spec.ts:264` |
+| Absent after the close button, Escape, Back and a `close` call | widget `tests/browser/add-to-cart-request.spec.ts:284` |
+| Absent after the failure screens: only the result screen has the reason that reads the colour | widget `src/pages/tryon/screens/renderScreen.ts:172`, `:227` |
+| Same value in `add_to_cart_requested` for the same tap | widget `src/pages/tryon/tryOnObserver.ts:84`; protocol line 3192 |
+| `/v4` and `/v5` loaders only | protocol P41, Mixed versions |
+| Column name, type, place and the three event types that fill it | b2b `infra/modules/delivered_events/README.md:17`; `main.tf:75`, `:128` |
+| `product_id` is the product of the page where the session opened | b2b `infra/modules/delivered_events/README.md:80` |
+| `NULL`: a recent row, a try-on not found, a row older than the try-on identifier | b2b `infra/modules/delivered_events/README.md:87`, `:93`, `:98`; `main.tf:156` (`LEFT JOIN`) |
+| Up to two more columns read by every query | b2b `infra/modules/delivered_events/README.md:181` |
+
+The copy example gains a `WHEN MATCHED` clause: with the former example, a row copied before its colour
+stayed `NULL` for good. The French text was translated back to English with DeepL to compare the meaning.

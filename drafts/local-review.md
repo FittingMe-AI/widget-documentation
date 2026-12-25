@@ -423,3 +423,17 @@ run, with `unsubscribeAddToCart()` called before the tap, the event reached the 
 Preview with Mintlify 4.2.851: the 14 changed pages at 1440×1000 and 390×844 gave HTTP 200, no page
 error, no horizontal overflow and no dead same-page anchor. Not tested: `/v5/` on dev, a real
 storefront, a physical phone, production.
+
+## Colour of a try-on — local review, 2026-12-25
+
+The `MERGE` example was read from the page source. sqlglot parses it as BigQuery SQL. It also ran on
+DuckDB on three made-up rows, with only the table names, the date function and `INSERT ROW` adapted: a
+row copied without a colour gets it at the next run, and a third run changes nothing. The former example
+leaves that row `NULL`. It did not run on BigQuery.
+
+Preview on a Mac with Mintlify 4.2.851, at commit `2999517f`: the four changed reference pages at
+1440×1000 and 390×844 in Chromium gave HTTP 200, no page error, no horizontal overflow and no dead
+same-page anchor. The screenshots were inspected: the only flaw is that `try_on_product_color_id` breaks
+on two lines in the table. After that preview, three text lines changed: the size sentence on
+`cart_intent_expressed` (both locales) and one code comment in `integration/react`. Not tested: BigQuery,
+dark theme, other browsers, a physical phone.

@@ -129,7 +129,7 @@ let unsubscribe = () => {};
     unsubscribe = fm.on(event => {
       if (event.embed !== jacket) return;
       // Handle this embed's milestone using your own product context.
-      // For add_to_cart_requested, use event.product_color_id instead.
+      // When event.product_color_id is present (closed, add_to_cart_requested), use it instead.
     });
   };
   connect();

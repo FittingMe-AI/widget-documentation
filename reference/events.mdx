@@ -12,12 +12,12 @@ Subscribe with `window.FittingMe.on(handler)`. Server-side facts are [Delivered 
 | --- | --- | --- | --- |
 | `bootstrap` | `outcome`; optional `transport_code` | Latest bootstrap outcome. | Yes, for each embed with a known outcome. |
 | `opened` | `origin`: `tap` or `command` | The drawer opened. | No. |
-| `closed` | None | The drawer closed. | No. |
+| `closed` | Optional `product_color_id` | The drawer closed. After a tap on the main button of the result, the field gives the [colour on screen](#colour-on-screen-when-the-drawer-closes). | No. |
 | `completed` | None | The drawer closed on a completed result. | No. |
 | `tryon_result_revealed` | `try_on_reference` | First display of a try-on render. `/v4` and `/v5` loaders only. | No. |
 | `add_to_cart_requested` | `product_color_id` | The shopper tapped **Add to bag** on the result. Sent only with [`data-add-to-cart-event="true"`](/reference/configuration#optional-attributes). `/v4` and `/v5` loaders only. | No. |
 
-Every event has `type` and `embed`, the container element. Only `add_to_cart_requested` identifies a product, in `product_color_id`. No event has a timestamp, session or order identifier. Switch on `type` and ignore unknown types.
+Every event has `type` and `embed`, the container element. Only `closed` and `add_to_cart_requested` can identify a product, in `product_color_id`. No event has a timestamp, session or order identifier. Switch on `type` and ignore unknown types.
 
 ## Bootstrap outcome
 
@@ -37,6 +37,14 @@ On `indeterminate`, `transport_code` is `network`, `timeout` or an HTTP status s
 
 Subscribe before the shopper can interact, and filter on `embed`. A late subscription receives only the bootstrap state.
 
+## Colour on screen when the drawer closes
+
+When FittingMe offers other colours of your product, the shopper can try them in the same drawer. When the shopper taps the main button of the try-on result, **Back to product** or **Add to bag**, `closed` has a `product_color_id`. It identifies the colour on screen at the tap, so your page can select that colour. If the shopper stayed on the colour of your page, it is the identifier of that colour.
+
+The field is absent when the drawer closes in another way: the close button, Escape, browser Back, the failure screens or a `close` call from your page. An absent field says nothing about the colour, so keep the colour that your page shows. Only the `/v4` and `/v5` loaders send this field.
+
+If selecting the colour replaces the embed, see [Close before replacing](/integration/react#close-before-replacing): an embed removed on `closed` can lose the events that follow.
+
 ## Completion is not conversion
 
 The widget sends `completed` when the drawer closes on a completed result, after `closed`. A displayed result alone does not send an event. A reload can send it again for the same result. If you remove the embed or unsubscribe on `closed`, you can lose `completed` and `add_to_cart_requested`.
@@ -45,7 +53,7 @@ The widget sends `completed` when the drawer closes on a completed result, after
 
 With `data-add-to-cart-event="true"`, the main button of the try-on result reads **Add to bag** instead of **Back to product**. When the shopper taps it, the drawer closes, and the widget sends `add_to_cart_requested`. Your page then opens its own size selector.
 
-The event comes after `closed`, and after `completed` when the widget sends `completed`. Each tap sends one event. The close button, Escape, browser Back and the failure screens do not send it. Open your size selector on this event, not on `closed`.
+The event comes after `closed`, and after `completed` when the widget sends `completed`. Each tap sends one event. The close button, Escape, browser Back and the failure screens do not send it. Open your size selector on this event, not on `closed`. Both events have the same `product_color_id` for the same tap.
 
 Run this code after the container exists. If you set `data-container`, replace `fittingme-widget-container` with the ID of your container: if the ID does not match, the code ignores every event.
 
@@ -82,7 +90,7 @@ const unsubscribeAddToCart = (() => {
 
 - **Use `product_color_id`, never the product of your page.** It identifies the garment on screen at the tap. That garment can be a different colour from the one on your page.
 - **Your page owns the size, stock, price and cart.** If the garment is sold out, show your own message.
-- **`product_color_id` is the same kind of identifier** as [`data-product-id`](/reference/configuration#required-attributes) and the `product_id` column of [Delivered Events](/reference/delivered-events#columns).
+- **`product_color_id` is the same kind of identifier** as [`data-product-id`](/reference/configuration#required-attributes) and the `product_id` and `try_on_product_color_id` columns of [Delivered Events](/reference/delivered-events#columns).
 
 The event is a request, not a conversion. FittingMe does not learn whether your page added the product to the cart.
 
