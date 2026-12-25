@@ -754,7 +754,7 @@ DeepL then translated them back to English, sentence by sentence, for a comparis
 
 Change: `closed` can have `product_color_id`, and `events_v1` has a tenth column,
 `try_on_product_color_id` (color variations, ticket 49). Pages, English and `fr/`: `reference/events`,
-`reference/delivered-events`.
+`reference/delivered-events`, and one code comment in `integration/react`.
 
 Selected revisions, both open drafts: widget#893 (`0af6bc0c`, ticket 45) and b2b#1176 (`30909d99`,
 ticket 33). **Neither is merged on 2026-12-25.** The loader half (widget#849, `be0d839b`) is on widget
