@@ -423,3 +423,10 @@ run, with `unsubscribeAddToCart()` called before the tap, the event reached the 
 Preview with Mintlify 4.2.851: the 14 changed pages at 1440×1000 and 390×844 gave HTTP 200, no page
 error, no horizontal overflow and no dead same-page anchor. Not tested: `/v5/` on dev, a real
 storefront, a physical phone, production.
+
+## Colour of a try-on — local review, 2026-12-25
+
+The `MERGE` example was read from the page source. sqlglot parses it as BigQuery SQL. It also ran on
+DuckDB on three made-up rows, with only the table names, the date function and `INSERT ROW` adapted: a
+row copied without a colour gets it at the next run, and a third run changes nothing. The former example
+leaves that row `NULL`. It did not run on BigQuery.

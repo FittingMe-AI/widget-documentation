@@ -16,23 +16,34 @@ FittingMe met à disposition un dataset par entreprise, `delivered_events_YOUR_K
 
 ## Colonnes
 
-`events_v1` comporte ces neuf colonnes, dans cet ordre.
+`events_v1` comporte ces dix colonnes, dans cet ordre.
 
 | Colonne | Type | Signification |
 | --- | --- | --- |
 | `event_type` | STRING | L’un des [types d’événements](#types-d’événements). |
 | `occurred_at` | TIMESTAMP | Heure serveur du fait, en UTC. |
 | `journey` | STRING | Toujours `tryon`. |
-| `product_id` | STRING | Votre identifiant produit. |
+| `product_id` | STRING | Votre identifiant du produit de la page où la session s’est ouverte. |
 | `session_key` | STRING | 32 caractères hexadécimaux minuscules par session. |
 | `correlation_id` | STRING | Votre [identifiant de corrélation](#joindre-vos-propres-analyses), sinon `FM_` suivi de la `session_key`. |
 | `event_id` | STRING | UUID unique. |
 | `retailer_id` | STRING | UUID de l’enseigne, en minuscules. |
 | `try_on_reference` | STRING | 32 caractères hexadécimaux minuscules sur les lignes `tryon_result_revealed`, sinon `NULL`. Les lignes d’affichage du 11 septembre 2026 et avant restent à `NULL`. |
+| `try_on_product_color_id` | STRING | Votre identifiant de la [couleur essayée](#couleur-d’un-essayage) sur les lignes `tryon_launch`, `tryon_result_revealed` et `cart_intent_expressed`, sinon `NULL`. |
 
 `try_on_reference` porte la valeur de l’[événement de page `tryon_result_revealed`](/fr/reference/events#rendus-d’essayage-affichés).
 
-Une session est le parcours Try-On d’un acheteur sur un produit. Elle dure au plus 48 heures. Un retour sur le même produit dans le même navigateur pendant ce délai reprend la session, avec la même `session_key`.
+Une session est le parcours Try-On d’un acheteur sur un produit. Elle dure au plus 48 heures. Un retour sur le même produit dans le même navigateur pendant ce délai reprend la session, avec la même `session_key`. Les autres couleurs que l’acheteur essaie depuis le résultat appartiennent à la même session.
+
+### Couleur d’un essayage
+
+`try_on_product_color_id` est la couleur de l’essayage que la ligne décrit. C’est un identifiant du même type que `product_id`. Les deux sont égaux tant que l’acheteur n’essaie pas une autre couleur. `product_id` ne change jamais au cours d’une session.
+
+La valeur peut être `NULL` sur les trois types d’événements qui la remplissent :
+
+- **La ligne est récente.** FittingMe enregistre la couleur séparément : une ligne lue juste après son événement peut encore être à `NULL`, puis porter sa couleur à une lecture ultérieure.
+- **FittingMe ne trouve pas l’essayage.** Par exemple, l’acheteur a annulé la demande avant le début de l’essayage. La ligne reste, sans couleur.
+- **La ligne est ancienne.** Les lignes enregistrées avant que FittingMe ne relie ces événements à un essayage restent à `NULL`.
 
 ## Types d’événements
 
@@ -56,7 +67,8 @@ Comptez les valeurs distinctes de `try_on_reference` pour les rendus affichés. 
 
 ## Règles de lecture
 
-- **Fraîcheur.** Aucun délai n’est garanti. Relisez des fenêtres qui se chevauchent et dédupliquez sur `event_id`.
+- **Fraîcheur.** Aucun délai n’est garanti. Relisez des fenêtres qui se chevauchent et dédupliquez sur `event_id`. Gardez la dernière copie de chaque `event_id`, et non la première : sa [couleur](#couleur-d’un-essayage) peut arriver plus tard.
+- **Coût des requêtes.** Chaque requête sur `events_v1` lit jusqu’à deux colonnes de plus pour trouver la couleur, même quand elle ne sélectionne pas `try_on_product_color_id`.
 - **Contrat stable.** Rien n’est renommé ni supprimé, et les nouvelles colonnes arrivent en dernier.
 - **Trafic de test.** Demandez à FittingMe une enseigne de test distincte.
 - **Conservation.** Les faits sont conservés pendant 13 mois.
@@ -98,11 +110,15 @@ USING (
   WHERE occurred_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 2 DAY)
 ) AS source
 ON target.event_id = source.event_id
+WHEN MATCHED
+  AND target.try_on_product_color_id IS NULL
+  AND source.try_on_product_color_id IS NOT NULL THEN
+  UPDATE SET try_on_product_color_id = source.try_on_product_color_id
 WHEN NOT MATCHED THEN
   INSERT ROW
 ```
 
-Lorsque FittingMe annonce une nouvelle colonne, ajoutez-la à votre table avant l’exécution suivante.
+La clause `WHEN MATCHED` ajoute une couleur arrivée après la première copie. Lorsque FittingMe annonce une nouvelle colonne, ajoutez-la à la fin de votre table avant l’exécution suivante.
 
 Rendus affichés et intentions d’ajout au panier par visite :
 

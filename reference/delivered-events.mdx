@@ -16,23 +16,34 @@ FittingMe provisions one dataset per company, `delivered_events_YOUR_KEY`, with 
 
 ## Columns
 
-`events_v1` has these nine columns, in this order.
+`events_v1` has these ten columns, in this order.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `event_type` | STRING | One of the [event types](#event-types). |
 | `occurred_at` | TIMESTAMP | Server time of the fact, in UTC. |
 | `journey` | STRING | Always `tryon`. |
-| `product_id` | STRING | Your product identifier. |
+| `product_id` | STRING | Your identifier of the product on the page where the session opened. |
 | `session_key` | STRING | 32 lowercase hexadecimal characters per session. |
 | `correlation_id` | STRING | Your [correlation identifier](#join-your-own-analytics), else `FM_` and the `session_key`. |
 | `event_id` | STRING | Unique UUID. |
 | `retailer_id` | STRING | Lowercase Retailer UUID. |
 | `try_on_reference` | STRING | 32 lowercase hexadecimal characters on `tryon_result_revealed` rows, else `NULL`. Reveal rows of 2026-09-11 and earlier stay `NULL`. |
+| `try_on_product_color_id` | STRING | Your identifier of the [colour tried](#colour-of-a-try-on) on `tryon_launch`, `tryon_result_revealed` and `cart_intent_expressed` rows, else `NULL`. |
 
 `try_on_reference` has the value of the [`tryon_result_revealed` Page Event](/reference/events#shown-try-on-renders).
 
-A session is one shopper's Try-On journey on one product. It lasts up to 48 hours. A return to the same product in the same browser within that time resumes the session, with the same `session_key`.
+A session is one shopper's Try-On journey on one product. It lasts up to 48 hours. A return to the same product in the same browser within that time resumes the session, with the same `session_key`. The other colours that the shopper tries from the result belong to the same session.
+
+### Colour of a try-on
+
+`try_on_product_color_id` is the colour of the try-on that the row describes. It is the same kind of identifier as `product_id`. The two are equal until the shopper tries another colour. `product_id` never changes within a session.
+
+The value can be `NULL` on the three event types that fill it:
+
+- **The row is recent.** FittingMe records the colour separately, so a row that you read just after its event can still be `NULL` and have its colour at a later read.
+- **FittingMe does not find the try-on.** For example, the shopper cancelled the request before the try-on started. The row stays, without a colour.
+- **The row is old.** Rows recorded before FittingMe linked these events to a try-on stay `NULL`.
 
 ## Event types
 
@@ -56,7 +67,8 @@ Count the distinct values of `try_on_reference` for shown renders. These rows ar
 
 ## Reading rules
 
-- **Freshness.** There is no guaranteed delay. Read overlapping windows and deduplicate on `event_id`.
+- **Freshness.** There is no guaranteed delay. Read overlapping windows and deduplicate on `event_id`. Keep the latest copy of each `event_id`, not the first: its [colour](#colour-of-a-try-on) can arrive later.
+- **Query cost.** Every query on `events_v1` reads up to two more columns to find the colour, even when it does not select `try_on_product_color_id`.
 - **Stable contract.** Nothing is renamed or removed, and new columns come last.
 - **Test traffic.** Ask FittingMe for a separate test Retailer.
 - **Retention.** Facts stay for 13 months.
@@ -98,11 +110,15 @@ USING (
   WHERE occurred_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 2 DAY)
 ) AS source
 ON target.event_id = source.event_id
+WHEN MATCHED
+  AND target.try_on_product_color_id IS NULL
+  AND source.try_on_product_color_id IS NOT NULL THEN
+  UPDATE SET try_on_product_color_id = source.try_on_product_color_id
 WHEN NOT MATCHED THEN
   INSERT ROW
 ```
 
-When FittingMe announces a new column, add it to your table before the next run.
+The `WHEN MATCHED` clause adds a colour that arrived after the first copy. When FittingMe announces a new column, add it at the end of your table before the next run.
 
 Renders shown and cart intents per visit:
 

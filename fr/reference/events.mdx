@@ -12,12 +12,12 @@ Abonnez-vous avec `window.FittingMe.on(handler)`. Les faits côté serveur sont 
 | --- | --- | --- | --- |
 | `bootstrap` | `outcome` ; `transport_code` facultatif | Il indique le dernier résultat d’amorçage. | Oui, pour chaque intégration dont le résultat est connu. |
 | `opened` | `origin` : `tap` ou `command` | Le panneau s’est ouvert. | Non. |
-| `closed` | Aucun | Le panneau s’est fermé. | Non. |
+| `closed` | `product_color_id` facultatif | Le panneau s’est fermé. Après un appui sur le bouton principal du résultat, le champ donne la [couleur affichée](#couleur-affichée-à-la-fermeture-du-panneau). | Non. |
 | `completed` | Aucun | Le panneau s’est fermé sur un résultat terminé. | Non. |
 | `tryon_result_revealed` | `try_on_reference` | Il signale le premier affichage d’un rendu d’essayage, pour les loaders `/v4` et `/v5` uniquement. | Non. |
 | `add_to_cart_requested` | `product_color_id` | L’acheteur a appuyé sur **Ajouter au panier** dans le résultat. Cet événement est envoyé seulement avec [`data-add-to-cart-event="true"`](/fr/reference/configuration#attributs-facultatifs), pour les loaders `/v4` et `/v5` uniquement. | Non. |
 
-Chaque événement contient `type` et `embed`, qui correspond à l’élément conteneur. Seul `add_to_cart_requested` identifie un produit, dans `product_color_id`. Aucun événement ne contient d’horodatage, ni d’identifiant de session ou de commande. Traitez chaque événement selon son `type` et ignorez les types inconnus.
+Chaque événement contient `type` et `embed`, qui correspond à l’élément conteneur. Seuls `closed` et `add_to_cart_requested` peuvent identifier un produit, dans `product_color_id`. Aucun événement ne contient d’horodatage, ni d’identifiant de session ou de commande. Traitez chaque événement selon son `type` et ignorez les types inconnus.
 
 ## Résultat de l’amorçage
 
@@ -37,6 +37,14 @@ Pour `indeterminate`, `transport_code` vaut `network`, `timeout` ou un code de s
 
 Abonnez-vous avant que l’acheteur puisse interagir, et filtrez sur `embed`. Un abonnement tardif reçoit seulement l’état d’amorçage.
 
+## Couleur affichée à la fermeture du panneau
+
+Quand FittingMe propose d’autres couleurs de votre produit, l’acheteur peut les essayer dans le même panneau. Quand il appuie sur le bouton principal du résultat de l’essayage, **Retour au produit** ou **Ajouter au panier**, `closed` contient un `product_color_id`. Ce champ identifie la couleur affichée au moment de l’appui : votre page peut donc sélectionner cette couleur. Si l’acheteur est resté sur la couleur de votre page, c’est l’identifiant de cette couleur.
+
+Le champ est absent quand le panneau se ferme autrement : le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur, les écrans d’échec ou un appel à `close` depuis votre page. Un champ absent ne dit rien de la couleur : gardez celle que votre page affiche. Seuls les loaders `/v4` et `/v5` envoient ce champ.
+
+Si la sélection de la couleur remplace l’intégration, consultez [Fermer avant de remplacer](/fr/integration/react#fermer-avant-de-remplacer) : une intégration retirée sur `closed` peut perdre les événements qui suivent.
+
 ## La complétion n’est pas une conversion
 
 Le widget envoie `completed` quand le panneau se ferme sur un résultat terminé, après `closed`. L’affichage seul d’un résultat n’envoie rien. Un rechargement peut l’envoyer de nouveau pour le même résultat. Si vous retirez l’intégration ou que vous vous désabonnez sur `closed`, vous pouvez perdre `completed` et `add_to_cart_requested`.
@@ -45,7 +53,7 @@ Le widget envoie `completed` quand le panneau se ferme sur un résultat terminé
 
 Avec `data-add-to-cart-event="true"`, le bouton principal du résultat de l’essayage affiche **Ajouter au panier** au lieu de **Retour au produit**. Quand l’acheteur appuie dessus, le panneau se ferme et le widget envoie `add_to_cart_requested`. Votre page ouvre alors son propre sélecteur de taille.
 
-L’événement arrive après `closed`, et après `completed` quand le widget envoie `completed`. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`.
+L’événement arrive après `closed`, et après `completed` quand le widget envoie `completed`. Chaque appui envoie un événement. Le bouton de fermeture, la touche Échap, le bouton Précédent du navigateur et les écrans d’échec ne l’envoient pas. Ouvrez votre sélecteur de taille sur cet événement, et non sur `closed`. Pour un même appui, les deux événements ont le même `product_color_id`.
 
 Exécutez ce code une fois que le conteneur existe. Si vous définissez `data-container`, remplacez `fittingme-widget-container` par l’identifiant de votre conteneur : si l’identifiant ne correspond pas, le code ignore tous les événements.
 
@@ -82,7 +90,7 @@ const unsubscribeAddToCart = (() => {
 
 - **Utilisez `product_color_id`, jamais le produit de votre page.** Il identifie le vêtement affiché au moment de l’appui. Ce vêtement peut être d’une autre couleur que celui de votre page.
 - **Votre page gère la taille, le stock, le prix et le panier.** Si le vêtement est épuisé, affichez votre propre message.
-- **`product_color_id` est un identifiant du même type** que [`data-product-id`](/fr/reference/configuration#attributs-obligatoires) et que la colonne `product_id` des [Événements Livrés](/fr/reference/delivered-events#colonnes).
+- **`product_color_id` est un identifiant du même type** que [`data-product-id`](/fr/reference/configuration#attributs-obligatoires) et que les colonnes `product_id` et `try_on_product_color_id` des [Événements Livrés](/fr/reference/delivered-events#colonnes).
 
 L’événement est une demande et non une conversion. FittingMe ne sait pas si votre page a ajouté le produit au panier.
 
