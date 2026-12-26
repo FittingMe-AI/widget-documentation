@@ -749,3 +749,36 @@ method, and the check failed on `main` before this change.
 
 The French sentences began as DeepL drafts (formal « vous »), then took the terms of this edition.
 DeepL then translated them back to English, sentence by sentence, for a comparison of the meaning.
+
+## Try-On limit for each browser (2026-12-26)
+
+Change: two rows (`try_on_daily_limit_reached` and `try_on_monthly_limit_reached`) in the common
+journey errors table and the new section « Try-On limit for each browser » (campaign
+try-on-limits, ticket 19). Pages changed, English and `fr/`: `reference/errors.mdx` and
+`fr/reference/errors.mdx`. No new page and no `docs.json` change.
+
+Selected revisions: b2b `477b33d6b33c47b1b466cee8187bdb1bb76ac821` (`dev`) and widget
+`5286e550d2de132cb50eba52513b30399f2101a6` (`dev`); the widget contract file
+`docs/contracts/widget-api-v2.openapi.yaml` is unchanged since widget
+`f9ff7db7d431341db09c5c88cca7074479637b05`.
+
+On 2026-12-26 the limit was not active in production. Production refuses at the limit since
+2026-12-28 10:33:55 UTC (b2b `97ec50d964b280d6378412187aee6769a2de611a`, `main`); the source files
+of the two codes, the count and the label are unchanged between the selected b2b revision and that
+one. The founder approved the text on 2026-12-26 and its publication on 2026-12-28.
+
+| Claim | Owning source |
+| --- | --- |
+| `try_on_daily_limit_reached` / HTTP 429, no `Retry-After`, reopens at the next day, Paris time | b2b `backend/src/http/problem.rs:208-215`, `:448-451`; `backend/src/http/router.rs:1194`; widget `docs/contracts/widget-api-v2.openapi.yaml:112`, `:172-174`; tests: b2b `backend/tests/try_on_http/limit.rs:272`, `:1146`; widget `tests/browserless/tryon/limits-contract.test.ts:21` |
+| `try_on_monthly_limit_reached` / HTTP 429, no `Retry-After`, reopens at the next month, Paris time | b2b `backend/src/http/problem.rs:216-223`, `:452-455`; `backend/src/http/router.rs:1194`; widget `docs/contracts/widget-api-v2.openapi.yaml:113`, `:172-174`; tests: b2b `backend/tests/try_on_http/limit.rs:272`, `:1240`; widget `tests/browserless/tryon/limits-contract.test.ts:21` |
+| Daily and monthly per-browser Try-On launch limits on a storefront, applied when the limit is on | b2b `backend/src/config.rs:105-109`; `backend/src/try_on/service/limit.rs:107-124`, `:266-306`; tests: b2b `backend/tests/try_on_http/limit.rs:470`, `:1146`, `:1240`, `:1676` |
+| Each Retailer can have its own daily and monthly limits; FittingMe sets and changes them | b2b `backend/src/try_on/service/limit.rs:14-26`, `:37-50`; `backend/src/try_on/routes.rs:259`; `backend/src/try_on/service/photo.rs:254`; ADR-109 (no retailer screen); tests: b2b `backend/src/try_on/service/limit.rs:381`; `backend/tests/try_on_http/limit.rs:746`, `:1560`; `backend/tests/try_on_http/limit_snapshot.rs:787` |
+| Calendar day and calendar month in Paris time; count starts again at midnight and on the first day of the month, Paris time | b2b `backend/src/try_on/repo/launch_count.rs:56-65`, `:92-108`, `:149-175`; widget `docs/contracts/widget-api-v2.openapi.yaml:112-113`, `:2734-2757`; tests: b2b `backend/tests/try_on_http/limit.rs:522`, `:556` |
+| What counts: first Try-On of a product, each other colour, the same product again, and a Try-On that fails after it started | b2b `backend/src/try_on/service/admission.rs:588-595`, `:817` (count commits at admission before dispatch); `backend/src/try_on/service/settlement.rs` and `backend/src/try_on/repo/launch_count.rs:70-87` (no decrement on failure); widget `docs/contracts/widget-api-v2.openapi.yaml:707-711`, `:749-750`; tests: b2b `backend/tests/try_on_http/limit.rs:384`, `:1095`, `:1146`, `:1821` |
+| What does not count: a launch that the service refuses | b2b `backend/src/try_on/service/limit.rs:266-288` (returns error, rolling back the transaction); `backend/src/try_on/service/admission.rs:556-595`; tests: b2b `backend/tests/try_on_http/limit.rs:848`, `:1330`, `:1390` |
+| A photo upload alone adds nothing to the count; the Try-On that it starts counts; a photo sent from the phone page only stores the photo | b2b `backend/src/try_on/service/photo.rs:214-261`, `:445-507` (drawer direct upload starts a Try-On through admission), `:300-318`, `:331-395` (phone upload stores the photo without counting a launch); tests: b2b `backend/tests/try_on_http/limit_upload.rs:502`; `backend/tests/try_on_http/limit.rs:1022` |
+| Result label when 3 launches or fewer remain; day or month count (month wins ties); last-of-period message at 0 | b2b `backend/src/try_on/service/limit.rs:10`, `:85-103`, `:127-139`, `:204-239`; `backend/src/try_on/service/snapshot.rs:532-542`; widget `docs/contracts/widget-api-v2.openapi.yaml:2732-2757`; `src/pages/tryon/screens/renderScreen.ts:38-84`; `src/lib/tryon/locales/en.ts:201-206`; `src/lib/tryon/locales/fr.ts:269-274`; tests: b2b `backend/src/try_on/service/limit.rs:495`; `backend/tests/try_on_http/limit_snapshot.rs:336`, `:399`; widget `tests/browserless/tryon/tryon-limit-result.test.ts:301`; `tests/browser/tryon/tryon-limit.spec.ts:508` |
+| At the limit, screen in place of the photo step: period used up, when Try-On comes back (tomorrow or next month), no number, no retry, back to product, earlier try-ons when the browser has saved ones | widget `src/pages/tryon/screens/limitRefusalScreen.ts:8-37`; `src/pages/tryon/states.ts:129-130`, `:185`, `:200`, `:535-541`; `src/pages/tryon/tryOnServices.ts:686-757`; `src/lib/tryon/tryOnLimit.ts:31-42`; `src/lib/tryon/locales/en.ts:186-188`; `src/lib/tryon/locales/fr.ts:257-259`; tests: widget `tests/browserless/tryon/tryon-limit.test.ts:389-477`, `:541`; `tests/browserless/tryon/tryon-limit-zero.test.ts:932`, `:1199`; `tests/browser/tryon/tryon-limit.spec.ts:256-384` |
+| On a result at 0 remaining, untried colours are disabled and already made colours stay usable | widget `src/lib/tryon/colorVariations.ts:90-108`; `src/views/tryon/colorRowView.ts:63-89`; `src/styles.css:2129-2131`; tests: widget `tests/browserless/tryon/tryon-limit-result.test.ts:396`, `:455`; `tests/browser/tryon/tryon-limit.spec.ts:560` |
+| On the phone page, one final message asking the shopper to go back to the computer, with no retry | b2b `backend/src/try_on/service/photo.rs:665-679`; widget `capture/lib/brand/refusal-messages.js:54-55`; `capture/lib/uploadErrors.js:64-65`; `capture/views/handoffView.js:97-102`; `capture/locales/en.json:48`; `capture/locales/fr.json:48`; tests: b2b `backend/tests/try_on_http/limit_upload.rs:361`; widget `tests/browser/capture-tryon-handoff.spec.ts:1505-1534` |
+| Integrator handling: widget owns the message (final refusal, no retry) and the storefront stays usable | widget `src/pages/tryon/tryOnServices.ts:90-102`; `src/pages/tryon/screens/limitRefusalScreen.ts:20-36`; b2b `backend/src/http/problem.rs:208-223`, `:448-455`; tests: widget `tests/browserless/tryon/tryon-limit.test.ts:420`, `:583`; b2b `backend/tests/try_on_http/limit.rs:1215-1221`, `:1869` |
