@@ -44,11 +44,32 @@ Les erreurs du service utilisent `application/problem+json`. Un proxy, un blocag
 | `image_invalid` / HTTP 422 | Cette image ne peut pas servir à l’essayage. | Utilisez une autre image. |
 | `rate_limited` / HTTP 429 | Trop de requêtes ont été envoyées. | Si une réponse contient `Retry-After`, attendez cette durée avant de réessayer. Ne réessayez pas en parallèle. |
 | `session_limit_reached` / HTTP 429 | La session a atteint sa limite de photos ou de lancements d’essayage (titre « Limite de la session atteinte »). Pas de `Retry-After` : la limite ne se rouvre pas dans cette session. | Le widget en informe l’acheteur. Ne réessayez pas. |
+| `try_on_daily_limit_reached` / HTTP 429 | Le navigateur a atteint son nombre de lancements d’essayage pour la journée. Pas de `Retry-After`. La limite se rouvre le lendemain, heure de Paris. | Le widget en informe l’acheteur. Ne réessayez pas. |
+| `try_on_monthly_limit_reached` / HTTP 429 | Le navigateur a atteint son nombre de lancements d’essayage pour le mois. Pas de `Retry-After`. La limite se rouvre le mois suivant, heure de Paris. | Le widget en informe l’acheteur. Ne réessayez pas. |
 | `service_unavailable` | Un service requis a échoué. | Réessayez quelques fois. Si les échecs persistent, signalez-les. |
 | `maintenance_shutoff` | Le service a désactivé le parcours. | Gardez les achats disponibles. Interrogez votre contact FittingMe. |
 | `internal_error` / HTTP 500 | Une défaillance inattendue est survenue. | Faites une nouvelle tentative. Si l’erreur se répète, signalez-la. |
 
 Signalez un code inconnu avec son contexte. Ne le lisez jamais comme un produit éligible ou inéligible.
+
+## Limite d’essayage par navigateur
+
+FittingMe peut limiter le nombre de lancements d’essayage d’un navigateur sur votre boutique, avec une limite par jour calendaire et une par mois calendaire. Les règles ci-dessous s’appliquent lorsque la limite est active.
+
+Chaque enseigne peut avoir ses deux propres limites. FittingMe les définit ; demandez à FittingMe de les modifier.
+
+Le jour et le mois sont des périodes calendaires, heure de Paris. Le compteur repart à zéro à minuit et le premier jour du mois, heure de Paris.
+
+Chaque essayage qui démarre compte : le premier essayage d’un produit, chaque autre couleur, le même produit de nouveau et un essayage qui échoue après avoir démarré. Un lancement que le service refuse ne compte pas. Un envoi de photo seul n’ajoute rien au compteur : c’est l’essayage qu’il lance qui compte (une photo envoyée depuis la page téléphone ne fait que stocker la photo).
+
+Ce que voit l’acheteur :
+
+- Une mention sur le résultat lorsqu’il reste 3 lancements d’essayage ou moins. Elle indique le nombre d’essayages qui restent pour la journée ou pour le mois ; lorsque les deux nombres sont égaux, elle mentionne le mois. Lorsqu’il n’en reste aucun, elle indique que cet essayage était le dernier de la période.
+- Lorsque la limite est atteinte, un écran remplace l’étape photo. Il indique quelle période est épuisée et quand l’essayage sera de nouveau possible (demain ou le mois prochain). Il n’affiche aucun nombre et ne propose pas de réessayer. L’acheteur peut revenir au produit et ouvrir les essayages précédents lorsque le navigateur en a enregistré.
+- Sur un résultat, lorsqu’il ne reste aucun lancement, les couleurs pas encore essayées sont désactivées ; les couleurs déjà réalisées restent utilisables.
+- Sur la page téléphone (une photo prise depuis un téléphone pour une session sur ordinateur), un message définitif qui demande à l’acheteur de revenir sur l’ordinateur. Ce message ne propose pas de réessayer.
+
+Les deux codes figurent dans le tableau ci-dessus et ne portent pas de `Retry-After`. Le widget gère le message : ne réessayez pas et n’affichez pas votre propre message. Votre boutique reste utilisable.
 
 ## Refus de photo et défaillance du service
 

@@ -44,11 +44,32 @@ Service errors use `application/problem+json`. A proxy, a browser block or a tra
 | `image_invalid` / HTTP 422 | This image cannot be used for Try-On. | Use another image. |
 | `rate_limited` / HTTP 429 | Too many requests. | When a response has `Retry-After`, wait that long before you retry. Do not retry in parallel. |
 | `session_limit_reached` / HTTP 429 | The session reached its limit of photos or Try-On launches (title "Limite de la session atteinte"). No `Retry-After`: the limit does not reopen in this session. | The widget tells the shopper. Do not retry. |
+| `try_on_daily_limit_reached` / HTTP 429 | The browser reached its number of Try-On launches for the day. No `Retry-After`. The limit opens again at the next day, Paris time. | The widget tells the shopper. Do not retry. |
+| `try_on_monthly_limit_reached` / HTTP 429 | The browser reached its number of Try-On launches for the month. No `Retry-After`. The limit opens again at the next month, Paris time. | The widget tells the shopper. Do not retry. |
 | `service_unavailable` | A required service failed. | Retry a few times. Report persistent failures. |
 | `maintenance_shutoff` | The service disabled the journey. | Keep shopping available. Ask your FittingMe contact. |
 | `internal_error` / HTTP 500 | Unexpected failure. | Start a new attempt. Report repeats. |
 
 Report an unknown code with its context. Never read it as an eligible or ineligible product.
+
+## Try-On limit for each browser
+
+FittingMe can limit the number of Try-On launches of one browser on your storefront, with one limit for each calendar day and one for each calendar month. The rules below apply when the limit is on.
+
+Each Retailer can have its own two limits. FittingMe sets them; ask FittingMe to change them.
+
+The day and the month are calendar periods in Paris time. The count starts again at midnight and on the first day of the month, Paris time.
+
+Every Try-On that starts counts: the first Try-On of a product, each other colour, the same product again, and a Try-On that fails after it started. A launch that the service refuses does not count. A photo upload alone adds nothing to the count: the Try-On that it starts counts (a photo sent from the phone page only stores the photo).
+
+What the shopper sees:
+
+- A label on the result when 3 launches or fewer remain. It gives the number that remains for the day or for the month; when the two numbers are equal, it names the month. At 0, it says that this Try-On was the last one of the period.
+- At the limit, a screen in place of the photo step. It says which period is used up and when Try-On comes back (tomorrow or next month), with no number and no retry. The shopper can go back to the product and can open the earlier try-ons when the browser has saved ones.
+- On a result at 0 remaining, the colours not tried yet are disabled; the colours already made stay usable.
+- On the phone page (a photo taken from a phone for a computer session), one final message that asks the shopper to go back to the computer, with no retry.
+
+The two codes are in the table above and have no `Retry-After`. The widget owns the message, so do not retry and do not show a message of your own. Your storefront stays usable.
 
 ## Photo refusal and service failure
 
