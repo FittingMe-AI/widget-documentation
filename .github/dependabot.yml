@@ -1,0 +1,19 @@
+# Weekly update PRs, one group for the minor and patch updates of each ecosystem; each major update comes alone.
+# `cooldown`: a release waits 7 days. A security update does not wait.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directories: ["/"]
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Paris"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      actions-minor-and-patch:
+        update-types: ["minor", "patch"]
