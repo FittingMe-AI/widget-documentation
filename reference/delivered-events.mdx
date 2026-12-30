@@ -16,7 +16,7 @@ FittingMe provisions one dataset per company, `delivered_events_YOUR_KEY`, with 
 
 ## Columns
 
-`events_v1` has these nine columns, in this order.
+`events_v1` has these ten columns, in this order.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ FittingMe provisions one dataset per company, `delivered_events_YOUR_KEY`, with 
 | `event_id` | STRING | Unique UUID. |
 | `retailer_id` | STRING | Lowercase Retailer UUID. |
 | `try_on_reference` | STRING | 32 lowercase hexadecimal characters on `tryon_result_revealed` rows, else `NULL`. Reveal rows of 2026-09-11 and earlier stay `NULL`. |
+| `try_on_product_color_id` | STRING | Product color identifier of the try-on on `tryon_launch`, `tryon_result_revealed`, and `cart_intent_expressed` rows (from the backend `vton_started` fact), else `NULL`. |
 
 `try_on_reference` has the value of the [`tryon_result_revealed` Page Event](/reference/events#shown-try-on-renders).
 
