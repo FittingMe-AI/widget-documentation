@@ -313,9 +313,9 @@ https://www.mintlify.com/docs/organize/navigation.
 ## Selected local revisions
 
 - Documentation isolated checkout: `codex/docs-developer-redesign-20260923`, based on `376bae6`. Starting state: **clean (0 paths)**. Original dirty checkout and other worktrees preserved.
-- Widget source: `/Users/ismail/Code/FittingMe.ai/widget/.worktrees/recommencer-review-20260922`, HEAD `52155bf5ff0259023d24b65307d9c9e304791720`.
-- b2b source: `/Users/ismail/Code/FittingMe.ai/b2b`, HEAD `19e04182ed7580c153bf48fe3e4ec4681e6d5dd9`.
-- Retailer Portal source: `/Users/ismail/Code/FittingMe.ai/retailer-portal`, HEAD `74ee22eb074b062f89b03d21ca0c2d0eb6eed51f`.
+- Widget source: `widget/.worktrees/recommencer-review-20260922` (workspace-relative), HEAD `52155bf5ff0259023d24b65307d9c9e304791720`.
+- b2b source: `b2b` (workspace-relative), HEAD `19e04182ed7580c153bf48fe3e4ec4681e6d5dd9`.
+- Retailer Portal source: `retailer-portal` (workspace-relative), HEAD `74ee22eb074b062f89b03d21ca0c2d0eb6eed51f`.
 
 These are local source selections, not claims about remote branch currency or deployed revisions. The exact read files are fingerprinted below because an owning checkout may contain local edits. No sibling source was changed by this task.
 
