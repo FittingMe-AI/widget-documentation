@@ -16,7 +16,7 @@ FittingMe met à disposition un dataset par entreprise, `delivered_events_YOUR_K
 
 ## Colonnes
 
-`events_v1` comporte ces dix colonnes, dans cet ordre.
+`events_v1` comporte ces neuf colonnes, dans cet ordre.
 
 | Colonne | Type | Signification |
 | --- | --- | --- |
@@ -29,7 +29,6 @@ FittingMe met à disposition un dataset par entreprise, `delivered_events_YOUR_K
 | `event_id` | STRING | UUID unique. |
 | `retailer_id` | STRING | UUID de l’enseigne, en minuscules. |
 | `try_on_reference` | STRING | 32 caractères hexadécimaux minuscules sur les lignes `tryon_result_revealed`, sinon `NULL`. Les lignes d’affichage du 11 septembre 2026 et avant restent à `NULL`. |
-| `try_on_product_color_id` | STRING | Identifiant couleur produit de l’essayage sur les lignes `tryon_launch`, `tryon_result_revealed` et `cart_intent_expressed` (issu du fait serveur `vton_started`), sinon `NULL`. |
 
 `try_on_reference` porte la valeur de l’[événement de page `tryon_result_revealed`](/fr/reference/events#rendus-d’essayage-affichés).
 
