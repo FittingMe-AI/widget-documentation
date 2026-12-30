@@ -31,7 +31,7 @@ A missing or blank value prevents the embed from mounting, except for `data-garm
 | `data-correlation-id` | None | Your join value for [Delivered Events](/reference/delivered-events#join-your-own-analytics). |
 | `data-qr-code` | None (no QR code) | `true` shows a QR code on desktop, so the shopper can send a photo from their phone. Try-On only. |
 | `data-add-to-cart-event` | None (no event) | `true` changes the main button of the try-on result to **Add to bag**. After a tap, your page receives [`add_to_cart_requested`](/reference/events#add-to-cart-request) and must open its size selector. Try-On only. |
-| `data-input-gender` | None | Deprecated no-op. Accepted and forwarded by the loader for contract compatibility, with no effect in Try-On. |
+| `data-input-gender` | None (no gender preselected) | `male` or `female` preselects the shopper's gender on the size recommendation profile. The shopper can change it. Size recommendation only: Try-On ignores it. |
 | `data-widget-url` | `https://widget.fittingme.ai/tryon/` | Widget document override. |
 
 ## Validation
@@ -48,7 +48,7 @@ A missing or blank value prevents the embed from mounting, except for `data-garm
 - A `data-qr-code` value other than `true`, `false` or empty logs an error, and no QR code shows.
 - A `data-add-to-cart-event` value other than `true`, `false` or empty logs an error, and the event stays off. The embed still mounts.
 - An older loader refuses `data-add-to-cart-event` as an unknown attribute: the embed does not mount, and try-on disappears from your page. Add the attribute only after FittingMe confirms that the loader of your environment accepts it. Do not use it with [a vendored or long-cached copy](/maintenance/updates#update-an-integration) of the loader.
-- `data-input-gender` is a deprecated no-op. Any value other than `male`, `female` or empty logs an error, and the embed still mounts.
+- A `data-input-gender` value other than `male`, `female` or empty logs an error, and no gender is preselected. The embed still mounts.
 
 Do not add `data-host-origin` or `data-loader-major`. Set `data-trigger-mode="widget"` explicitly. An omitted, empty or unknown value gives host mode.
 
