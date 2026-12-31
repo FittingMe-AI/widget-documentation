@@ -1,4 +1,4 @@
-# Weekly update PRs, one group for the minor and patch updates of each ecosystem; each major update comes alone.
+# Monthly update PRs, one group for the minor and patch updates of each ecosystem; each major update comes alone.
 # `cooldown`: a release waits 7 days. A security update does not wait.
 version: 2
 updates:
@@ -6,8 +6,7 @@ updates:
     directories: ["/"]
     target-branch: "main"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
       time: "06:00"
       timezone: "Europe/Paris"
     cooldown:
